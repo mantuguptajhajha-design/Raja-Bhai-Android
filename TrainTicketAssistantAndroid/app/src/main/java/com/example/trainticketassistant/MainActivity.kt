@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +25,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RajaBhaiApp() {
     val context = LocalContext.current
@@ -59,16 +59,8 @@ fun RajaBhaiApp() {
                         OutlinedTextField(from, { from = it }, label = { Text("From स्टेशन कोड / नाम") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                         OutlinedTextField(to, { to = it }, label = { Text("To स्टेशन कोड / नाम") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                         OutlinedTextField(date, { date = it }, label = { Text("यात्रा की तारीख (DD-MM-YYYY)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                        var classOpen by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(expanded = classOpen, onExpandedChange = { classOpen = !classOpen }) {
-                            OutlinedTextField(travelClass, {}, readOnly = true, label = { Text("क्लास") }, modifier = Modifier.menuAnchor().fillMaxWidth())
-                            ExposedDropdownMenu(expanded = classOpen, onDismissRequest = { classOpen = false }) { classes.forEach { ExposedDropdownMenuItem(text = { Text(it) }, onClick = { travelClass = it; classOpen = false }) } }
-                        }
-                        var quotaOpen by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(expanded = quotaOpen, onExpandedChange = { quotaOpen = !quotaOpen }) {
-                            OutlinedTextField(quota, {}, readOnly = true, label = { Text("Quota") }, modifier = Modifier.menuAnchor().fillMaxWidth())
-                            ExposedDropdownMenu(expanded = quotaOpen, onDismissRequest = { quotaOpen = false }) { quotas.forEach { ExposedDropdownMenuItem(text = { Text(it) }, onClick = { quota = it; quotaOpen = false }) } }
-                        }
+                        SelectField("क्लास", travelClass, classes) { travelClass = it }
+                        SelectField("Quota", quota, quotas) { quota = it }
                         Button(onClick = {
                             if (from.isBlank() || to.isBlank() || date.isBlank()) status = "पहले From, To और तारीख भरें।"
                             else {
@@ -87,11 +79,7 @@ fun RajaBhaiApp() {
                         Text("यात्री की जानकारी", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         OutlinedTextField(name, { name = it }, label = { Text("यात्री का नाम") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(age, { age = it }, label = { Text("उम्र") }, modifier = Modifier.fillMaxWidth())
-                        var genderOpen by remember { mutableStateOf(false) }
-                        ExposedDropdownMenuBox(expanded = genderOpen, onExpandedChange = { genderOpen = !genderOpen }) {
-                            OutlinedTextField(gender, {}, readOnly = true, label = { Text("Gender") }, modifier = Modifier.menuAnchor().fillMaxWidth())
-                            ExposedDropdownMenu(expanded = genderOpen, onDismissRequest = { genderOpen = false }) { listOf("Male", "Female", "Transgender").forEach { ExposedDropdownMenuItem(text = { Text(it) }, onClick = { gender = it; genderOpen = false }) } }
-                        }
+                        SelectField("Gender", gender, listOf("Male", "Female", "Transgender")) { gender = it }
                         Button(onClick = {
                             prefs.edit().putString("name", name).putString("age", age).putString("gender", gender).apply()
                             status = "यात्री की जानकारी इस फोन में सेव हो गई।"
@@ -123,6 +111,33 @@ fun RajaBhaiApp() {
                     Text("BOOKED BY RAJA BHAI", fontWeight = FontWeight.Bold)
                 }
             })
+        }
+    }
+}
+
+
+@Composable
+private fun SelectField(label: String, value: String, options: List<String>, onSelect: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Box(Modifier.matchParentSize().clickable { expanded = true })
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    }
+                )
+            }
         }
     }
 }
